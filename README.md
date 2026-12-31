@@ -60,3 +60,7 @@ python3 -m http.server    # تشغيل محلي (يتصل بقاعدة البي�
 | `firestore.rules` | قواعد الأمان: كل شيء مرفوض إلا ما يُسمح به صراحة |
 
 الخط: IBM Plex Sans Arabic (رخصة OFL في `fonts/LICENSE.txt`).
+
+---
+
+تصميم وتطوير: م. محمد البحيري

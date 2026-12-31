@@ -12,6 +12,7 @@ import { settingsView } from "./views/settings.js";
 import { collectionsView } from "./views/collections.js";
 
 const app = document.querySelector("#app");
+const footer = html`<footer class="credit">تصميم وتطوير: م. محمد البحيري</footer>`;
 const NO_ACCESS = "لا يمكنك الدخول: هذا الحساب موقوف أو غير مصرح له. تواصل مع المدير.";
 
 let view = null;
@@ -35,6 +36,7 @@ function loginView() {
         <p class="form-error" role="alert">${loginMessage}</p>
         <button type="submit" class="btn primary">دخول</button>
       </form>
+      ${footer}
     </main>`);
   const form = app.querySelector("form");
   form.addEventListener("submit", (event) => {
@@ -73,7 +75,8 @@ function route() {
       <a href="#/settings" ${page === "settings" && html`aria-current="page"`}>الإعدادات</a>
       <button type="button" data-logout>خروج</button>
     </nav>
-    <main><p class="loading">جارٍ تحميل البيانات…</p></main>`);
+    <main><p class="loading">جارٍ تحميل البيانات…</p></main>
+    ${footer}`);
   app.querySelector("[data-logout]").addEventListener("click", () => signOut(auth));
   if (state.ready) show(page, id);
   window.scrollTo(0, 0);

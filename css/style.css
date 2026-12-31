@@ -53,10 +53,10 @@ nav { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; 
 nav a, nav button { color: #dbe7f0; text-decoration: none; background: none; border: 0; padding: .55rem .5rem; font-size: .9rem; cursor: pointer; border-radius: 6px; }
 nav .brand { font-weight: 700; font-size: 1.1rem; color: #fff; margin-inline-end: auto; }
 nav a[aria-current] { background: #ffffff24; color: #fff; }
-main { max-width: 1040px; margin: 0 auto; padding: 1rem .75rem 6rem; }
+main { max-width: 1040px; margin: 0 auto; padding: 1rem .75rem; }
 .loading, .empty { text-align: center; color: var(--soft); padding: 2.5rem 1rem; }
 
-.login { min-height: 100dvh; display: grid; place-items: center; background: var(--ink); max-width: none; padding: 1rem; }
+.login { min-height: 100dvh; display: grid; grid-template-rows: 1fr auto; place-items: center; background: var(--ink); max-width: none; padding: 1rem; }
 .login form { width: min(100%, 360px); background: var(--card); border-radius: 14px; padding: 1.75rem 1.25rem; }
 .login h1 { font-size: 2rem; }
 .login .btn { width: 100%; margin-top: .75rem; }
@@ -158,3 +158,6 @@ dialog h2 { margin-top: 0; overflow-wrap: anywhere; }
   nav .brand { display: none; }
   nav { justify-content: space-between; }
 }
+/* The bottom padding keeps the credit clear of the fixed action bar. */
+.credit { text-align: center; color: var(--soft); font-size: .8rem; padding: .5rem .75rem calc(6rem + env(safe-area-inset-bottom)); }
+.login .credit { color: #b9cbd9; padding-bottom: env(safe-area-inset-bottom); }
