@@ -1,5 +1,6 @@
 import { monthStatus } from "../allocation.js";
 import { totalCollected } from "../totals.js";
+import { rowStatus, sortRows, SORTS } from "../rows.js";
 import { html, setHtml } from "../ui.js";
 import { MONTH_NAMES, amountText, money, monthLabel, currentMonth } from "../util.js";
 import { state, allocationOf } from "../store.js";
@@ -8,14 +9,21 @@ import { personDialog, paymentDialog } from "../forms.js";
 // Kept between visits to this screen.
 const filters = { year: null, search: "", behind: false };
 
-// The last view chosen on this device; phones start with cards.
-const VIEW_KEY = "gam3eya-view";
-function savedView() {
+// The view and sort last chosen on this device. The "-v2" key makes every device
+// open the list once, whatever it remembered before the list existed.
+const VIEW_KEY = "gam3eya-view-v2";
+const SORT_KEY = "gam3eya-sort";
+const VIEWS = [["list", "قائمة"], ["cards", "كروت"], ["table", "جدول"]];
+
+function recall(key, choices, fallback) {
   try {
-    const value = localStorage.getItem(VIEW_KEY);
-    if (value === "cards" || value === "table") return value;
+    const value = localStorage.getItem(key);
+    if (choices.some(([id]) => id === value)) return value;
   } catch { /* storage can be blocked */ }
-  return matchMedia("(min-width: 700px)").matches ? "table" : "cards";
+  return fallback;
+}
+function remember(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* the choice just is not remembered */ }
 }
 
 // Ignore hamza, taa marbuta and alef maqsura differences when searching Arabic names.
@@ -54,6 +62,25 @@ function card({ person, allocation }, now) {
     </a></li>`;
 }
 
+function listRow({ person, allocation }, now) {
+  const { kind, amount } = rowStatus(person, allocation, state.feeHistory, now);
+  const text = {
+    behind: `عليه ${amountText(amount)} ج`,
+    partial: `باقي ${amountText(amount)} ج`,
+    paid: "مدفوع",
+    ahead: `مقدم ${amountText(amount)} ج`,
+    upcoming: "لم يبدأ",
+  }[kind];
+  return html`
+    <li><a href="#/person/${person.id}">
+      <span class="who">
+        <span class="name">${person.name}</span>
+        <small>${allocation.coveredThrough ? `مغطى حتى ${monthLabel(allocation.coveredThrough)}` : "لا يوجد شهر مغطى"}</small>
+      </span>
+      <b class="amount ${kind}">${text}</b>
+    </a></li>`;
+}
+
 function summary(rows, now) {
   const cash = state.payments.filter((p) => p.date.startsWith(now)).reduce((sum, p) => sum + p.amount, 0);
   const dues = rows.map((r) => ({ ...r, month: monthStatus(r.person, r.allocation, state.feeHistory, now, now) }))
@@ -85,10 +112,10 @@ function summary(rows, now) {
 export function mainView(root) {
   const now = currentMonth();
   filters.year ??= Number(now.slice(0, 4));
+  let sort = recall(SORT_KEY, SORTS, "overdue");
   setHtml(root, html`
     <div class="view-switch" role="group" aria-label="طريقة العرض">
-      <button type="button" data-view="cards">كروت</button>
-      <button type="button" data-view="table">جدول</button>
+      ${VIEWS.map(([id, label]) => html`<button type="button" data-view="${id}">${label}</button>`)}
     </div>
     <section class="summary"></section>
     <a class="total-card" href="#/collections">
@@ -98,7 +125,12 @@ export function mainView(root) {
     </a>
     <section class="ledger">
       <div class="toolbar">
-        <input type="search" placeholder="ابحث بالاسم" aria-label="ابحث بالاسم" value="${filters.search}">
+        <div class="find">
+          <input type="search" placeholder="ابحث بالاسم" aria-label="ابحث بالاسم" value="${filters.search}">
+          <select class="sort" aria-label="ترتيب الأشخاص">
+            ${SORTS.map(([id, label]) => html`<option value="${id}" ${id === sort && html`selected`}>${label}</option>`)}
+          </select>
+        </div>
         <label class="check"><input type="checkbox" ${filters.behind && html`checked`}> المتأخرون فقط</label>
         <div class="years" role="group" aria-label="السنة">
           <button type="button" class="btn" data-year="-1" aria-label="السنة السابقة">›</button>
@@ -106,6 +138,7 @@ export function mainView(root) {
           <button type="button" class="btn" data-year="1" aria-label="السنة التالية">‹</button>
         </div>
       </div>
+      <ul class="rows"></ul>
       <ul class="cards"></ul>
       <div class="grid-scroll" tabindex="0"></div>
       <p class="legend">
@@ -120,7 +153,8 @@ export function mainView(root) {
 
   const grid = root.querySelector(".grid-scroll");
   const cards = root.querySelector(".cards");
-  let mode = savedView();
+  const list = root.querySelector(".rows");
+  let mode = recall(VIEW_KEY, VIEWS, "list");
   let scrolled = false;
 
   function update() {
@@ -130,20 +164,27 @@ export function mainView(root) {
     root.querySelector("output").textContent = filters.year;
     const months = MONTH_NAMES.map((name, i) => ({ name, id: `${filters.year}-${String(i + 1).padStart(2, "0")}` }));
     const term = fold(filters.search.trim());
-    const visible = rows.filter((r) => fold(r.person.name).includes(term) && (!filters.behind || r.allocation.overdue > 0));
+    const visible = sortRows(rows.filter((r) => fold(r.person.name).includes(term) && (!filters.behind || r.allocation.overdue > 0)), sort);
     root.querySelector("[data-pay]").disabled = state.people.length === 0;
 
     const asCards = mode === "cards";
     root.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === mode)));
+    const asTable = mode === "table";
+    list.hidden = mode !== "list";
     cards.hidden = !asCards;
-    grid.hidden = asCards;
-    root.querySelector(".years").hidden = asCards;
-    root.querySelector(".legend").hidden = asCards;
+    grid.hidden = !asTable;
+    root.querySelector(".years").hidden = !asTable;
+    root.querySelector(".legend").hidden = !asTable;
 
     if (visible.length === 0) {
       const empty = state.people.length === 0 ? "لا يوجد أشخاص بعد. اضغط «إضافة شخص» للبدء." : "لا توجد نتائج مطابقة.";
       setHtml(grid, html`<p class="empty">${empty}</p>`);
       setHtml(cards, html`<li class="empty">${empty}</li>`);
+      setHtml(list, html`<li class="empty">${empty}</li>`);
+      return;
+    }
+    if (mode === "list") {
+      setHtml(list, visible.map((row) => listRow(row, now)));
       return;
     }
     if (asCards) {
@@ -177,9 +218,14 @@ export function mainView(root) {
 
   root.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => {
     mode = button.dataset.view;
-    try { localStorage.setItem(VIEW_KEY, mode); } catch { /* the choice just is not remembered */ }
+    remember(VIEW_KEY, mode);
     update();
   }));
+  root.querySelector(".sort").addEventListener("change", (event) => {
+    sort = event.target.value;
+    remember(SORT_KEY, sort);
+    update();
+  });
   root.querySelector('[type="search"]').addEventListener("input", (e) => { filters.search = e.target.value; update(); });
   root.querySelector('[type="checkbox"]').addEventListener("change", (e) => { filters.behind = e.target.checked; update(); });
   root.querySelectorAll("[data-year]").forEach((button) => button.addEventListener("click", () => {

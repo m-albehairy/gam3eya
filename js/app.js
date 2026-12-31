@@ -31,10 +31,7 @@ function loginView() {
     <main class="login">
       <form novalidate>
         <h1>الجمعية</h1>
-        <div class="byline">
-          ${credit()}
-          <a class="phone" href="tel:+201020253907" dir="ltr">01020253907</a>
-        </div>
+        <div class="byline">${credit()}</div>
         <label>اسم المستخدم<input name="username" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
         <label>كلمة المرور<input name="password" type="password" dir="ltr" autocomplete="current-password"></label>
         <p class="form-error" role="alert">${loginMessage}</p>
