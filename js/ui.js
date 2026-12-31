@@ -101,6 +101,7 @@ export const closeDialogs = () => document.querySelectorAll("dialog").forEach((d
 export function monthField(name, label, value, { optional = false } = {}) {
   const now = Number(currentMonth().slice(0, 4));
   const year = value ? Number(value.slice(0, 4)) : now;
+  const noYear = optional && !value;
   const first = Math.min(now - 10, year);
   const last = Math.max(now + 10, year);
   const years = Array.from({ length: last - first + 1 }, (_, i) => first + i);
@@ -115,8 +116,9 @@ export function monthField(name, label, value, { optional = false } = {}) {
           return html`<option value="${v}" ${v === month && html`selected`}>${text}</option>`;
         })}
       </select>
-      <select name="${name}Year" aria-label="${label}: السنة">
-        ${years.map((y) => html`<option ${y === year && html`selected`}>${y}</option>`)}
+      <select name="${name}Year" aria-label="${label}: السنة" ${noYear && html`disabled`}>
+        ${optional && html`<option value="" ${noYear && html`selected`}></option>`}
+        ${years.map((y) => html`<option ${!noYear && y === year && html`selected`}>${y}</option>`)}
       </select>
     </fieldset>`;
 }

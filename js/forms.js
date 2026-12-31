@@ -1,4 +1,6 @@
 import { previewPayment, sumAmounts } from "./allocation.js";
+import { yearControl, optionalMonth } from "./month.js";
+import { personPicker, bindPersonPicker } from "./person-picker.js";
 import { html, setHtml, openDialog, saved, monthField, readMonth } from "./ui.js";
 import { amountText, money, monthLabel, parseAmount, today, currentMonth } from "./util.js";
 import {
@@ -13,11 +15,19 @@ export function personDialog(person) {
       <label>الاسم<input name="personName" maxlength="80" autocomplete="off" value="${person?.name ?? ""}"></label>
       ${monthField("start", "شهر البداية", person?.startMonth ?? currentMonth())}
       ${monthField("end", "شهر النهاية (اختياري)", person?.endMonth, { optional: true })}`,
+    onOpen(form) {
+      const { endMonth: month, endYear: year } = form.elements;
+      month.addEventListener("change", () => {
+        const next = yearControl(month.value, year.value);
+        year.disabled = next.disabled;
+        year.value = next.value;
+      });
+    },
     async onSubmit(form) {
       const data = {
         name: form.elements.personName.value.trim(),
         startMonth: readMonth(form, "start"),
-        endMonth: readMonth(form, "end"),
+        endMonth: optionalMonth(form.elements.endMonth.value, form.elements.endYear.value),
       };
       if (!data.name) throw new Error("اكتب اسم الشخص.");
       if (data.endMonth && data.endMonth < data.startMonth) throw new Error("شهر النهاية قبل شهر البداية.");
@@ -56,19 +66,15 @@ export function paymentDialog({ personId, payment } = {}) {
     title: payment ? "تعديل دفعة" : "تسجيل دفعة",
     submit: payment ? "حفظ التعديل" : "حفظ الدفعة",
     body: html`
-      <label>الشخص
-        <select name="personId">
-          <option value="">اختر…</option>
-          ${state.people.map((p) => html`<option value="${p.id}" ${p.id === selected && html`selected`}>${p.name}</option>`)}
-        </select>
-      </label>
+      ${personPicker(state.people.find((p) => p.id === selected))}
       <label>المبلغ (ج.م)
-        <input name="amount" inputmode="decimal" autocomplete="off" value="${payment ? payment.amount / 100 : ""}">
+        <input name="amount" inputmode="decimal" autocomplete="off" ${selected && html`autofocus`} value="${payment ? payment.amount / 100 : ""}">
       </label>
       <label>التاريخ<input type="date" name="date" value="${payment?.date ?? today()}"></label>
       <label>ملاحظة (اختياري)<input name="note" maxlength="200" autocomplete="off" value="${payment?.note ?? ""}"></label>
       <div class="preview" aria-live="polite"></div>`,
     onOpen(form) {
+      bindPersonPicker(form, () => state.people, () => preview(form, payment));
       form.addEventListener("input", () => preview(form, payment));
       preview(form, payment);
     },
@@ -79,7 +85,7 @@ export function paymentDialog({ personId, payment } = {}) {
         date: form.elements.date.value,
         note: form.elements.note.value.trim(),
       };
-      if (!data.personId) throw new Error("اختر الشخص.");
+      if (!state.people.some((p) => p.id === data.personId)) throw new Error("اختر الشخص من القائمة.");
       if (!data.amount) throw new Error("اكتب مبلغًا أكبر من صفر، وبحد أقصى خانتين بعد العلامة العشرية.");
       if (!data.date) throw new Error("اختر التاريخ.");
       await saved(payment ? updatePayment(payment.id, data) : addPayment(data),

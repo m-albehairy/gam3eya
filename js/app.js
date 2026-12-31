@@ -10,10 +10,9 @@ import { personView } from "./views/person.js";
 import { usersView } from "./views/users.js";
 import { settingsView } from "./views/settings.js";
 import { collectionsView } from "./views/collections.js";
+import { credit } from "./credit.js";
 
 const app = document.querySelector("#app");
-const footer = html`<footer class="credit">تصميم وتطوير: م. محمد البحيري
-  <a href="tel:+201020253907" dir="ltr">01020253907</a></footer>`;
 const NO_ACCESS = "لا يمكنك الدخول: هذا الحساب موقوف أو غير مصرح له. تواصل مع المدير.";
 
 let view = null;
@@ -32,12 +31,15 @@ function loginView() {
     <main class="login">
       <form novalidate>
         <h1>الجمعية</h1>
+        <div class="byline">
+          ${credit()}
+          <a class="phone" href="tel:+201020253907" dir="ltr">01020253907</a>
+        </div>
         <label>اسم المستخدم<input name="username" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
         <label>كلمة المرور<input name="password" type="password" dir="ltr" autocomplete="current-password"></label>
         <p class="form-error" role="alert">${loginMessage}</p>
         <button type="submit" class="btn primary">دخول</button>
       </form>
-      ${footer}
     </main>`);
   const form = app.querySelector("form");
   form.addEventListener("submit", (event) => {
@@ -69,15 +71,17 @@ function route() {
   const admin = state.user.isAdmin;
   setHtml(app, html`
     <nav>
-      <a class="brand" href="#/">الجمعية</a>
+      <div class="brand-block">
+        <a class="brand" href="#/">الجمعية</a>
+        ${credit()}
+      </div>
       <a href="#/" ${!page && html`aria-current="page"`}>الرئيسية</a>
       <a href="#/collections" ${page === "collections" && html`aria-current="page"`}>التحصيل</a>
       ${admin && html`<a href="#/users" ${page === "users" && html`aria-current="page"`}>المستخدمون</a>`}
       <a href="#/settings" ${page === "settings" && html`aria-current="page"`}>الإعدادات</a>
       <button type="button" data-logout>خروج</button>
     </nav>
-    <main><p class="loading">جارٍ تحميل البيانات…</p></main>
-    ${footer}`);
+    <main><p class="loading">جارٍ تحميل البيانات…</p></main>`);
   app.querySelector("[data-logout]").addEventListener("click", () => signOut(auth));
   if (state.ready) show(page, id);
   window.scrollTo(0, 0);
