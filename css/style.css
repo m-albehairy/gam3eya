@@ -161,3 +161,4 @@ dialog h2 { margin-top: 0; overflow-wrap: anywhere; }
 /* The bottom padding keeps the credit clear of the fixed action bar. */
 .credit { text-align: center; color: var(--soft); font-size: .8rem; padding: .5rem .75rem calc(6rem + env(safe-area-inset-bottom)); }
 .login .credit { color: #b9cbd9; padding-bottom: env(safe-area-inset-bottom); }
+.credit a { display: block; width: fit-content; margin: 0 auto; padding: .25rem .5rem; color: inherit; }

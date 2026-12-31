@@ -12,7 +12,8 @@ import { settingsView } from "./views/settings.js";
 import { collectionsView } from "./views/collections.js";
 
 const app = document.querySelector("#app");
-const footer = html`<footer class="credit">تصميم وتطوير: م. محمد البحيري</footer>`;
+const footer = html`<footer class="credit">تصميم وتطوير: م. محمد البحيري
+  <a href="tel:+201020253907" dir="ltr">01020253907</a></footer>`;
 const NO_ACCESS = "لا يمكنك الدخول: هذا الحساب موقوف أو غير مصرح له. تواصل مع المدير.";
 
 let view = null;
