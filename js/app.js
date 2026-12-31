@@ -9,6 +9,7 @@ import { mainView } from "./views/main.js";
 import { personView } from "./views/person.js";
 import { usersView } from "./views/users.js";
 import { settingsView } from "./views/settings.js";
+import { collectionsView } from "./views/collections.js";
 
 const app = document.querySelector("#app");
 const NO_ACCESS = "لا يمكنك الدخول: هذا الحساب موقوف أو غير مصرح له. تواصل مع المدير.";
@@ -67,6 +68,7 @@ function route() {
     <nav>
       <a class="brand" href="#/">الجمعية</a>
       <a href="#/" ${!page && html`aria-current="page"`}>الرئيسية</a>
+      <a href="#/collections" ${page === "collections" && html`aria-current="page"`}>التحصيل</a>
       ${admin && html`<a href="#/users" ${page === "users" && html`aria-current="page"`}>المستخدمون</a>`}
       <a href="#/settings" ${page === "settings" && html`aria-current="page"`}>الإعدادات</a>
       <button type="button" data-logout>خروج</button>
@@ -83,6 +85,7 @@ function show(page, id) {
   if (page === "person" && id) view = personView(root, id);
   else if (page === "users" && state.user.isAdmin) view = usersView(root);
   else if (page === "settings") view = settingsView(root);
+  else if (page === "collections") view = collectionsView(root);
   else view = mainView(root);
   view.update();
 }

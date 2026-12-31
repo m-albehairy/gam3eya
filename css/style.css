@@ -138,7 +138,23 @@ dialog h2 { margin-top: 0; overflow-wrap: anywhere; }
 #toast.show { opacity: 1; }
 #toast.error { background: var(--due); }
 .facts div:last-child:nth-child(odd) { grid-column: 1 / -1; }
-@media (max-width: 379px) {
-  nav { padding-inline: .35rem; justify-content: space-between; }
+.total-card { display: block; margin-top: .75rem; padding: .8rem 1rem; background: var(--ink); color: #fff; border-radius: 12px; text-decoration: none; }
+.total-card span, .total-card small { display: block; color: #dbe7f0; }
+.total-card strong { display: block; font-size: 1.7rem; line-height: 1.4; }
+.grand { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; align-items: baseline; }
+.grand strong { font-size: 1.7rem; }
+.year h2 { display: flex; justify-content: space-between; gap: .75rem; border-bottom: 2px solid var(--ink); padding-bottom: .25rem; }
+.year details { margin: 0; background: var(--card); border-bottom: 1px solid var(--rule); padding: 0 .8rem; }
+.year summary { display: flex; justify-content: space-between; gap: .75rem; padding: .7rem 0; list-style: none; }
+.year summary::-webkit-details-marker { display: none; }
+.year summary span::before { content: "‹"; display: inline-block; width: 1rem; color: var(--soft); }
+.year details[open] summary span::before { transform: rotate(-90deg); }
+.year li { display: flex; flex-wrap: wrap; gap: 0 .75rem; padding: .45rem 0; border-top: 1px dashed var(--rule); }
+.year li a { flex: 1 1 100%; overflow-wrap: anywhere; }
+.year li strong { margin-inline-start: auto; }
+@media (max-width: 420px) {
+  nav { gap: 0; padding-inline: .35rem; }
+  nav a, nav button { padding-inline: .35rem; font-size: .85rem; }
   nav .brand { display: none; }
+  nav { justify-content: space-between; }
 }

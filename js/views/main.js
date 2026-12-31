@@ -1,4 +1,5 @@
 import { monthStatus } from "../allocation.js";
+import { totalCollected } from "../totals.js";
 import { html, setHtml } from "../ui.js";
 import { MONTH_NAMES, amountText, money, monthLabel, currentMonth } from "../util.js";
 import { state, allocationOf } from "../store.js";
@@ -57,6 +58,11 @@ export function mainView(root) {
   filters.year ??= Number(now.slice(0, 4));
   setHtml(root, html`
     <section class="summary"></section>
+    <a class="total-card" href="#/collections">
+      <span>إجمالي المحصَّل منذ البداية</span>
+      <strong></strong>
+      <small>حسب تاريخ الدفع — اضغط لعرض كل شهر</small>
+    </a>
     <section class="ledger">
       <div class="toolbar">
         <input type="search" placeholder="ابحث بالاسم" aria-label="ابحث بالاسم" value="${filters.search}">
@@ -84,6 +90,7 @@ export function mainView(root) {
   function update() {
     const rows = state.people.map((person) => ({ person, allocation: allocationOf(person) }));
     setHtml(root.querySelector(".summary"), keepOpen(() => summary(rows, now)));
+    root.querySelector(".total-card strong").textContent = money(totalCollected(state.payments));
     root.querySelector("output").textContent = filters.year;
     const months = MONTH_NAMES.map((name, i) => ({ name, id: `${filters.year}-${String(i + 1).padStart(2, "0")}` }));
     const term = fold(filters.search.trim());
