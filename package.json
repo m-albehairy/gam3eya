@@ -1,0 +1,6 @@
+{
+  "name": "gam3eya",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test tests/" }
+}

@@ -1,0 +1,93 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Anything not allowed below is denied. Being signed in is never enough on its own.
+
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == 'l8AQ9gp9qLam7wCtKZS4VQMGbDA2';
+    }
+    function userDoc() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+    function isMember() {
+      return isAdmin() || (request.auth != null
+        && exists(userDoc()) && get(userDoc()).data.active == true);
+    }
+    function isMonth(v) {
+      return v is string && v.matches('^[0-9]{4}-(0[1-9]|1[0-2])$');
+    }
+    function isAmount(v) {
+      return v is int && v > 0 && v <= 100000000;
+    }
+    function exactly(keys) {
+      return request.resource.data.keys().hasAll(keys) && request.resource.data.keys().hasOnly(keys);
+    }
+    function unchanged(field) {
+      return request.resource.data[field] == resource.data[field];
+    }
+
+    match /users/{uid} {
+      allow get: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && validUser() && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin() && validUser() && unchanged('username') && unchanged('createdAt');
+      allow delete: if isAdmin();
+    }
+    function validUser() {
+      return exactly(['username', 'active', 'createdAt'])
+        && request.resource.data.username is string
+        && request.resource.data.username.matches('^[a-z0-9._-]{1,30}$')
+        && request.resource.data.active is bool;
+    }
+
+    match /people/{id} {
+      allow read, delete: if isMember();
+      allow create: if isMember() && validPerson() && request.resource.data.createdAt == request.time;
+      allow update: if isMember() && validPerson() && unchanged('createdAt');
+    }
+    function validPerson() {
+      let p = request.resource.data;
+      return exactly(['name', 'startMonth', 'endMonth', 'createdAt'])
+        && p.name is string && p.name.size() > 0 && p.name.size() <= 80
+        && isMonth(p.startMonth)
+        && (p.endMonth == null || (isMonth(p.endMonth) && p.endMonth >= p.startMonth));
+    }
+
+    match /payments/{id} {
+      allow read, delete: if isMember();
+      allow create: if isMember() && validPayment()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update: if isMember() && validPayment() && unchanged('createdBy') && unchanged('createdAt');
+    }
+    function validPayment() {
+      let p = request.resource.data;
+      return exactly(['personId', 'amount', 'date', 'note', 'createdBy', 'createdAt'])
+        && p.personId is string && p.personId.size() > 0
+        && exists(/databases/$(database)/documents/people/$(p.personId))
+        && isAmount(p.amount)
+        && p.date is string && p.date.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+        && p.note is string && p.note.size() <= 200;
+    }
+
+    match /settings/main {
+      allow read: if isMember();
+      allow create, update: if isAdmin() && exactly(['feeHistory']) && validHistory(request.resource.data.feeHistory);
+    }
+    function validFee(f) {
+      return f.keys().hasAll(['fromMonth', 'amount']) && f.keys().hasOnly(['fromMonth', 'amount'])
+        && isMonth(f.fromMonth) && isAmount(f.amount);
+    }
+    // Rules have no loops, so check the list in blocks.
+    function validBlock(h, i) {
+      return (h.size() <= i || validFee(h[i])) && (h.size() <= i + 1 || validFee(h[i + 1]))
+        && (h.size() <= i + 2 || validFee(h[i + 2])) && (h.size() <= i + 3 || validFee(h[i + 3]))
+        && (h.size() <= i + 4 || validFee(h[i + 4])) && (h.size() <= i + 5 || validFee(h[i + 5]))
+        && (h.size() <= i + 6 || validFee(h[i + 6])) && (h.size() <= i + 7 || validFee(h[i + 7]));
+    }
+    function validHistory(h) {
+      return h is list && h.size() >= 1 && h.size() <= 40
+        && validBlock(h, 0) && validBlock(h, 8) && validBlock(h, 16) && validBlock(h, 24) && validBlock(h, 32);
+    }
+  }
+}
