@@ -75,7 +75,9 @@ export function bindPersonPicker(form, people, onChange) {
       close();
     }
   });
-  input.addEventListener("blur", close);
+  // Not on blur: closing on press moves the dialog's buttons before the click can land on them.
+  input.addEventListener("keydown", (event) => { if (event.key === "Tab") close(); });
+  form.addEventListener("click", (event) => { if (!event.target.closest(".picker")) close(); });
   list.addEventListener("mousedown", (event) => event.preventDefault()); // keep focus on the input
   list.addEventListener("click", (event) => {
     const id = event.target.closest("[data-id]")?.dataset.id;
