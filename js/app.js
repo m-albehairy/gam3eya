@@ -149,3 +149,11 @@ onAuthStateChanged(auth, (account) => {
 });
 
 window.addEventListener("hashchange", route);
+
+const offlineNote = document.querySelector("#offline");
+const showConnection = () => { offlineNote.hidden = navigator.onLine; };
+window.addEventListener("online", showConnection);
+window.addEventListener("offline", showConnection);
+showConnection();
+
+navigator.serviceWorker?.register("sw.js").catch((error) => console.warn("Service worker:", error));

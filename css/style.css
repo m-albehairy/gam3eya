@@ -235,3 +235,5 @@ select:disabled { background: var(--grey-bg); }
 .amount.partial { background: var(--partial-bg); color: var(--partial); }
 .amount.paid, .amount.ahead { background: var(--paid-bg); color: var(--paid); }
 .amount.upcoming { background: var(--grey-bg); color: var(--grey); }
+
+#offline { margin: 0; padding: .3rem .75rem; text-align: center; font-size: .85rem; background: var(--partial-bg); color: var(--partial); }
