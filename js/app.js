@@ -72,11 +72,13 @@ function route() {
         <a class="brand" href="#/">الجمعية</a>
         ${credit()}
       </div>
+      <div class="tabs">
       <a href="#/" ${!page && html`aria-current="page"`}>الرئيسية</a>
       <a href="#/collections" ${page === "collections" && html`aria-current="page"`}>التحصيل</a>
       ${admin && html`<a href="#/users" ${page === "users" && html`aria-current="page"`}>المستخدمون</a>`}
       <a href="#/settings" ${page === "settings" && html`aria-current="page"`}>الإعدادات</a>
-      <button type="button" data-logout>خروج</button>
+      </div>
+      <button type="button" class="logout" data-logout>خروج</button>
     </nav>
     <main><p class="loading">جارٍ تحميل البيانات…</p></main>`);
   app.querySelector("[data-logout]").addEventListener("click", () => signOut(auth));
