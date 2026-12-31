@@ -1,6 +1,6 @@
 // Makes the app installable and lets it open without a connection.
 // Only the app's own files and the Firebase SDK are cached, never anything from the database.
-const CACHE = "gam3eya-v1";
+const CACHE = "gam3eya-v2";
 const SDK = "https://www.gstatic.com/firebasejs/13.5.1/";
 const SHELL = [
   "./",
@@ -10,7 +10,7 @@ const SHELL = [
   "js/allocation.js",
   "js/app.js",
   "js/config.js",
-  "js/credit.js",
+  "js/side-credit.js",
   "js/firebase.js",
   "js/forms.js",
   "js/month.js",

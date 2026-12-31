@@ -10,7 +10,7 @@ import { personView } from "./views/person.js";
 import { usersView } from "./views/users.js";
 import { settingsView } from "./views/settings.js";
 import { collectionsView } from "./views/collections.js";
-import { credit } from "./credit.js";
+import "./side-credit.js";
 
 const app = document.querySelector("#app");
 const NO_ACCESS = "لا يمكنك الدخول: هذا الحساب موقوف أو غير مصرح له. تواصل مع المدير.";
@@ -31,7 +31,6 @@ function loginView() {
     <main class="login">
       <form novalidate>
         <h1>الجمعية</h1>
-        <div class="byline">${credit()}</div>
         <label>اسم المستخدم<input name="username" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
         <label>كلمة المرور<input name="password" type="password" dir="ltr" autocomplete="current-password"></label>
         <p class="form-error" role="alert">${loginMessage}</p>
@@ -70,7 +69,6 @@ function route() {
     <nav>
       <div class="brand-block">
         <a class="brand" href="#/">الجمعية</a>
-        ${credit()}
       </div>
       <div class="tabs">
       <a href="#/" ${!page && html`aria-current="page"`}>الرئيسية</a>
